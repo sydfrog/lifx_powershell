@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard &mdash; {{ site.SITE_TITLE }}{% endblock %}
+
+{% block content %}
+  <div class="dashboard">
+    <div class="dashboard-header">
+      <h1>Dashboard</h1>
+      <a href="{{ url_for('admin_new') }}" class="btn btn-primary">+ New post</a>
+    </div>
+
+    <!-- Drafts ---------------------------------------------------------------->
+    <section class="post-section">
+      <h2 class="section-title">
+        Drafts
+        <span class="badge">{{ drafts | length }}</span>
+      </h2>
+
+      {% if drafts %}
+        <table class="post-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for post in drafts %}
+              <tr>
+                <td class="post-table-title">{{ post.get('title', 'Untitled') }}</td>
+                <td class="post-table-date">{{ post.get('date', '') }}</td>
+                <td class="post-table-actions">
+                  <a href="{{ url_for('admin_edit', slug=post.metadata.slug) }}"
+                     class="btn btn-sm btn-secondary">Edit</a>
+                  <form method="post"
+                        action="{{ url_for('admin_publish', slug=post.metadata.slug) }}"
+                        class="inline-form">
+                    <button type="submit" class="btn btn-sm btn-success">Publish</button>
+                  </form>
+                  <form method="post"
+                        action="{{ url_for('admin_delete', slug=post.metadata.slug) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('Delete this draft?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty-state">No drafts.</p>
+      {% endif %}
+    </section>
+
+    <!-- Published ------------------------------------------------------------->
+    <section class="post-section">
+      <h2 class="section-title">
+        Published
+        <span class="badge badge-green">{{ published | length }}</span>
+      </h2>
+
+      {% if published %}
+        <table class="post-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Published</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for post in published %}
+              <tr>
+                <td class="post-table-title">
+                  <a href="{{ url_for('view_post', slug=post.metadata.slug) }}"
+                     target="_blank">
+                    {{ post.get('title', 'Untitled') }}
+                  </a>
+                </td>
+                <td class="post-table-date">{{ post.get('published_date', post.get('date', '')) }}</td>
+                <td class="post-table-actions">
+                  <a href="{{ url_for('admin_edit', slug=post.metadata.slug) }}"
+                     class="btn btn-sm btn-secondary">Edit</a>
+                  <form method="post"
+                        action="{{ url_for('admin_unpublish', slug=post.metadata.slug) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('Move back to drafts?')">
+                    <button type="submit" class="btn btn-sm btn-warning">Unpublish</button>
+                  </form>
+                  <form method="post"
+                        action="{{ url_for('admin_delete', slug=post.metadata.slug) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('Permanently delete this post?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty-state">Nothing published yet.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

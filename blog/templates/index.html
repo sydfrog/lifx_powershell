@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.SITE_TITLE }}{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <h1 class="hero-title">{{ site.SITE_TITLE }}</h1>
+    <p class="hero-description">{{ site.SITE_DESCRIPTION }}</p>
+  </section>
+
+  {% if posts %}
+    <section class="post-list">
+      {% for post in posts %}
+        <article class="post-card">
+          <h2 class="post-card-title">
+            <a href="{{ url_for('view_post', slug=post.metadata.slug) }}">
+              {{ post.get('title', 'Untitled') }}
+            </a>
+          </h2>
+          <div class="post-card-meta">
+            <time>{{ post.get('published_date') or post.get('date', '') }}</time>
+          </div>
+          {% if post.get('summary') %}
+            <p class="post-card-summary">{{ post['summary'] }}</p>
+          {% endif %}
+          <a class="read-more" href="{{ url_for('view_post', slug=post.metadata.slug) }}">
+            Read &rarr;
+          </a>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <p class="empty-state">No posts published yet.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if post %}Edit &mdash; {% else %}New post &mdash; {% endif %}{{ site.SITE_TITLE }}
+{% endblock %}
+
+{% block content %}
+  <div class="editor-wrap">
+    <div class="editor-header">
+      <h1>{% if post %}Edit post{% else %}New post{% endif %}</h1>
+      {% if status %}
+        <span class="status-badge status-{{ status }}">{{ status }}</span>
+      {% endif %}
+    </div>
+
+    <form method="post" class="editor-form" id="editor-form">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title"
+               value="{{ form_title }}" required placeholder="Post title…" autofocus>
+      </div>
+
+      <div class="editor-tabs">
+        <button type="button" class="tab-btn active" data-tab="write">Write</button>
+        <button type="button" class="tab-btn" data-tab="preview">Preview</button>
+      </div>
+
+      <div class="tab-panel" id="tab-write">
+        <textarea id="content" name="content"
+                  rows="24" placeholder="Write in Markdown…">{{ form_content }}</textarea>
+      </div>
+
+      <div class="tab-panel hidden" id="tab-preview">
+        <div class="preview-box post-body" id="preview-content">
+          <p class="muted">Switch to Write tab and click Preview to render.</p>
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save draft</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = { write: document.getElementById('tab-write'), preview: document.getElementById('tab-preview') };
+    const previewContent = document.getElementById('preview-content');
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        Object.values(panels).forEach(p => p.classList.add('hidden'));
+        panels[tab].classList.remove('hidden');
+
+        if (tab === 'preview') {
+          const md = document.getElementById('content').value;
+          const form = new FormData();
+          form.append('content', md);
+          const res = await fetch('{{ url_for("admin_preview") }}', { method: 'POST', body: form });
+          previewContent.innerHTML = await res.text() || '<p class="muted">Nothing to preview.</p>';
+        }
+      });
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site.SITE_TITLE }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    :root {
+      --primary:    {{ site.THEME.primary_color }};
+      --accent:     {{ site.THEME.accent_color }};
+      --text:       {{ site.THEME.text_color }};
+      --muted:      {{ site.THEME.muted_color }};
+      --bg:         {{ site.THEME.background_color }};
+      --surface:    {{ site.THEME.surface_color }};
+      --border:     {{ site.THEME.border_color }};
+      --font-body:  {{ site.THEME.font_body }};
+      --font-ui:    {{ site.THEME.font_ui }};
+      --max-width:  {{ site.THEME.max_width }};
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="site-brand">{{ site.SITE_TITLE }}</a>
+      <nav class="site-nav">
+        <a href="{{ url_for('index') }}">Home</a>
+        {% if session.get('logged_in') %}
+          <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+          <a href="{{ url_for('admin_logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('admin_login') }}">Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for msg in messages %}
+            <div class="flash">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; {{ site.SITE_AUTHOR }} &mdash; {{ site.SITE_TITLE }}</p>
+    </div>
+  </footer>
+</body>
+</html>
